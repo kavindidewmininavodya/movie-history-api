@@ -2,6 +2,14 @@ import express from 'express'; //import express module to create server
 
 import movieRoutes from './routes/movieRoutes.js'; //import movie routes
 
+import {config} from "dotenv"; //import config function from dotenv to load environment variables
+
+import { connectDB, disconnectDB } from './config/db.js';
+
+
+config(); //load environment variables from .env file
+connectDB(); //connect to database
+
 const app = express(); //create an instance of express application
 
 // app.get('/hello', (req, res) => {
@@ -28,3 +36,31 @@ app.listen(PORT, () =>{
 //User - Profile
 //Watchlist
 
+// Handle unhandled promise rejections (e.g., database connection errors)
+//catch un handle promise rejections and log the error, then close the server and disconnect from the database before exiting the process
+process.on("unhandledRejection", (err) => {
+  console.error("Unhandled Rejection:", err);
+  server.close(async () => {
+    await disconnectDB();
+    process.exit(1);
+  });
+});
+
+
+// Handle uncaught exceptions
+//catch unhandled exceptions and log the error, then disconnect from the database before exiting the process
+process.on("uncaughtException", async (err) => {
+  console.error("Uncaught Exception:", err);
+  await disconnectDB();
+  process.exit(1);
+});
+
+// Graceful shutdown
+//catch SIGTERM signal (e.g., when the server is stopped) and log a message, then close the server and disconnect from the database before exiting the process
+process.on("SIGTERM", async () => {
+  console.log("SIGTERM received, shutting down gracefully");
+  server.close(async () => {
+    await disconnectDB();
+    process.exit(0);
+  });
+});
