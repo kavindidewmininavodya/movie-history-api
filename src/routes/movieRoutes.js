@@ -1,21 +1,12 @@
-import express from 'express';
+import express from "express";
+import { addMovie, getMovies } from "../controller/movieController.js";
+import { protect } from "../middleware/authMiddleware.js";
+import { validateRequest } from "../middleware/validateRequest.js";
+import { createMovieSchema } from "../validation/movieValidation.js";
 
-const router = express.Router(); //create a router instance
+const router = express.Router();
 
-router.get('/', (req, res) => {
-    res.json({httpMethod: "GET"})
-})
+router.get("/", getMovies);
+router.post("/", protect, validateRequest(createMovieSchema), addMovie);
 
-router.post('/', (req, res) => {
-    res.json({httpMethod: "POST"})
-})
-
-router.put('/', (req, res) => {
-    res.json({httpMethod: "PUT"})
-})
-
-router.delete('/', (req, res) => {
-    res.json({httpMethod: "DELETE"})
-})
-
-export default router; //export the router to be used in other files
+export default router;

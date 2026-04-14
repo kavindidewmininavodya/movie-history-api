@@ -1,30 +1,25 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { Pool } from "pg";
 
-//Create Prisma database connection object
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+});
 
- const prisma = new PrismaClient({
-    //Check if app is running in development mode
-    log: process.env.NODE_ENV == "development" 
-    //If development → show queries, errors, and warnings
-    ? ["query", "error", "warn"] 
-    //If production → only show errors
-    : ["error"]
- });
+const adapter = new PrismaPg(pool);
 
- const connectDB = async() => {
-    try{
-        //Connect to database
-        await prisma.$connect()
-        console.log("DB connected via Prisma");
-    }catch(error){
-       console.error(`Database connection error: ${error.message} `);
-       //Stop server if database fails
-       process.exit(1);
-    }
- }
+export const prisma = new PrismaClient({
+  adapter,
+  log: process.env.NODE_ENV === "development"
+    ? ["query", "error", "warn"]
+    : ["error"],
+});
 
- const disconnectDB = async () => {
-    await prisma.$disconnect();
- }
+export const connectDB = async () => {
+  await prisma.$connect();
+  console.log("DB connected via Prisma");
+};
 
- export{ prisma, connectDB, disconnectDB};
+export const disconnectDB = async () => {
+  await prisma.$disconnect();
+};
