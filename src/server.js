@@ -1,6 +1,7 @@
 import express from 'express'; //import express module to create server
 
 import movieRoutes from './routes/movieRoutes.js'; //import movie routes
+import authRoutes from './routes/authRoutes.js'; //import auth routes
 
 import {config} from "dotenv"; //import config function from dotenv to load environment variables
 
@@ -19,6 +20,7 @@ const app = express(); //create an instance of express application
 //API ROUTES
 
 app.use("/movies", movieRoutes); //use movie routes for any requests starting with /movies
+app.use("/auth", authRoutes); //use auth routes for any requests starting with /auth
 
 const PORT = 5055; //define port number to listen to
 
